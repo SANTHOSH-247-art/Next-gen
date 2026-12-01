@@ -1,4 +1,4 @@
-"""Local Named Entity Recognition (NER) module using spaCy (offline local model)."""
+"""Local Presidio and spaCy NER using an offline spaCy model."""
 
 from __future__ import annotations
 
@@ -62,37 +62,79 @@ _RE_CONTEXTUAL_ADDRESS = re.compile(
     re.IGNORECASE,
 )
 
+_PRESIDIO_ENTITY_MAP = {
+    "PERSON": ("PERSON", Severity.MEDIUM),
+    "LOCATION": ("LOCATION", Severity.LOW),
+    "ORGANIZATION": ("ORGANIZATION", Severity.LOW),
+    "EMAIL_ADDRESS": ("EMAIL", Severity.MEDIUM),
+    "PHONE_NUMBER": ("PHONE_NUMBER", Severity.MEDIUM),
+    "IP_ADDRESS": ("IP_ADDRESS", Severity.MEDIUM),
+    "IBAN_CODE": ("IBAN", Severity.HIGH),
+}
+
 
 class LocalNERRecognizer:
-    """Runs local spaCy NER inference without any external API calls."""
+    """Runs Presidio's local recognizers and spaCy NER without external API calls."""
 
     def __init__(self, model_name: str = "en_core_web_sm") -> None:
         self.model_name = model_name
+        self._analyzer = None
         self._nlp = None
         self._load_error: Optional[str] = None
         self._load_model()
 
     def _load_model(self) -> None:
         try:
-            import spacy
+            from presidio_analyzer import AnalyzerEngine
+            from presidio_analyzer.nlp_engine import NlpEngineProvider
 
-            self._nlp = spacy.load(
-                self.model_name, disable=["parser", "lemmatizer", "textcat"]
+            provider = NlpEngineProvider(
+                nlp_configuration={
+                    "nlp_engine_name": "spacy",
+                    "models": [
+                        {"lang_code": "en", "model_name": self.model_name},
+                    ],
+                }
+            )
+            nlp_engine = provider.create_engine()
+            self._analyzer = AnalyzerEngine(
+                nlp_engine=nlp_engine,
+                supported_languages=["en"],
             )
             self._load_error = None
-        except Exception as exc:
-            self._nlp = None
-            self._load_error = str(exc)
+            return
+        except Exception as presidio_error:
+            try:
+                import spacy
+
+                self._nlp = spacy.load(
+                    self.model_name, disable=["parser", "lemmatizer", "textcat"]
+                )
+                self._load_error = (
+                    f"Presidio unavailable ({presidio_error}); using local spaCy NER only"
+                )
+            except Exception as spacy_error:
+                self._nlp = None
+                self._load_error = (
+                    f"Presidio unavailable ({presidio_error}); "
+                    f"spaCy unavailable ({spacy_error})"
+                )
 
     @property
     def is_available(self) -> bool:
-        return self._nlp is not None
+        return self._analyzer is not None or self._nlp is not None
+
+    @property
+    def presidio_available(self) -> bool:
+        return self._analyzer is not None
 
     @property
     def status_detail(self) -> str:
+        if self._analyzer is not None:
+            return f"Ready (local Presidio Analyzer + spaCy model: {self.model_name})"
         if self._nlp is not None:
-            return f"Ready (local spaCy model: {self.model_name})"
-        return f"Unavailable ({self._load_error or 'model not loaded'})"
+            return f"Ready (local spaCy model only; {self._load_error})"
+        return f"Unavailable ({self._load_error or 'models not loaded'})"
 
     def analyze(self, text: str, max_chars: int = 100_000) -> List[DetectionMatch]:
         if not text:
@@ -101,7 +143,41 @@ class LocalNERRecognizer:
         matches: List[DetectionMatch] = []
         seen_spans: list[tuple[int, int]] = []
 
-        # 1. Local spaCy NER model inference (when available)
+        if self._analyzer is not None:
+            results = self._analyzer.analyze(
+                text=clipped,
+                language="en",
+                entities=list(_PRESIDIO_ENTITY_MAP),
+            )
+            for result in results:
+                category_info = _PRESIDIO_ENTITY_MAP.get(result.entity_type)
+                if category_info is None or result.start < 0 or result.end > len(clipped):
+                    continue
+                category, severity = category_info
+                raw = clipped[result.start : result.end]
+                if not raw.strip():
+                    continue
+                if result.entity_type in {"PERSON", "LOCATION", "ORGANIZATION"}:
+                    if len(raw.strip()) < 2 or raw.strip().lower() in _NER_STOPWORDS:
+                        continue
+                    if any(ch in raw for ch in ("@", "://", "=", "_")):
+                        continue
+                    if raw.replace(" ", "").replace("-", "").isdigit():
+                        continue
+                seen_spans.append((result.start, result.end))
+                matches.append(
+                    DetectionMatch(
+                        category=category,
+                        start=result.start,
+                        end=result.end,
+                        confidence=max(0.0, min(1.0, float(result.score))),
+                        detector_source="presidio",
+                        raw_value=raw,
+                        sensitivity_level=severity,
+                    )
+                )
+
+        # Keep the existing spaCy-only path for installations without Presidio.
         if self._nlp is not None:
             doc = self._nlp(clipped)
             for ent in doc.ents:
@@ -112,15 +188,12 @@ class LocalNERRecognizer:
                     continue
                 if any(ch in raw for ch in ("@", "://", "=", "_")):
                     continue
-                # Skip purely numeric strings
                 if raw.replace(" ", "").replace("-", "").isdigit():
                     continue
 
-                # Trim leading/trailing whitespace adjustments
                 lead_trim = len(ent.text) - len(ent.text.lstrip())
                 start = ent.start_char + lead_trim
                 end = start + len(raw)
-
                 if ent.label_ == "PERSON":
                     cat = "PERSON"
                     sev = Severity.MEDIUM
@@ -149,22 +222,25 @@ class LocalNERRecognizer:
                     )
                 )
 
-        # 2. Contextual name & address extraction (catches single Indian names like "My name is Rahul")
+        # Contextual rules supplement model NER, including when a model is unavailable.
         for m in _RE_CONTEXTUAL_PERSON.finditer(clipped):
             name_val = m.group(1).strip()
             if name_val.lower() in _NER_STOPWORDS:
                 continue
             s, e = m.start(1), m.end(1)
-            # Upgrade or add if not already detected as PERSON
             overlapping = [
-                existing for existing in matches if not (e <= existing.start or s >= existing.end)
+                existing
+                for existing in matches
+                if not (e <= existing.start or s >= existing.end)
             ]
             if overlapping:
-                for ex in overlapping:
-                    if ex.detector_source == "local_ner" and ex.category == "ORGANIZATION":
-                        ex.category = "PERSON"
-                        ex.confidence = 0.88
-                        ex.sensitivity_level = Severity.MEDIUM
+                for existing in overlapping:
+                    if existing.detector_source in ("local_ner", "presidio") and (
+                        existing.category == "ORGANIZATION"
+                    ):
+                        existing.category = "PERSON"
+                        existing.confidence = 0.88
+                        existing.sensitivity_level = Severity.MEDIUM
             else:
                 matches.append(
                     DetectionMatch(
@@ -177,11 +253,12 @@ class LocalNERRecognizer:
                         sensitivity_level=Severity.MEDIUM,
                     )
                 )
+                seen_spans.append((s, e))
 
         for m in _RE_CONTEXTUAL_ADDRESS.finditer(clipped):
             addr_val = m.group(1).strip()
             s, e = m.start(1), m.end(1)
-            if not any(not (e <= ex.start or s >= ex.end) for ex in matches):
+            if not any(not (e <= start or s >= end) for start, end in seen_spans):
                 matches.append(
                     DetectionMatch(
                         category="ADDRESS",
@@ -193,5 +270,6 @@ class LocalNERRecognizer:
                         sensitivity_level=Severity.MEDIUM,
                     )
                 )
+                seen_spans.append((s, e))
 
         return matches

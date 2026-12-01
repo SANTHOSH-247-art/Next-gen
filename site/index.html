@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="PrivacyGuard is an on-device privacy firewall that detects and redacts sensitive data before browser content is shared."
+    />
+    <title>PrivacyGuard AI | On-device privacy firewall</title>
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PrivacyGuard home">
+        <span class="brand-mark">PG</span>
+        <span>PrivacyGuard <span class="brand-ai">AI</span></span>
+      </a>
+      <span class="showcase-label"><span class="status-dot"></span> PUBLIC SHOWCASE</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">PS-09 · ON-DEVICE PII &amp; CREDENTIAL REDACTION</p>
+          <h1>Your sensitive data stays <span>on your device.</span></h1>
+          <p class="hero-description">
+            PrivacyGuard scans text, files, and screenshots locally, then redacts
+            sensitive content before it can be shared with a browser destination.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#walkthrough">See the sample walkthrough</a>
+            <a
+              class="button button-secondary"
+              href="https://github.com/SANTHOSH-247-art/Next-gen"
+              target="_blank"
+              rel="noopener noreferrer"
+            >View source on GitHub</a>
+          </div>
+          <p class="hero-note">This hosted page is a static showcase. It does not scan or receive your data.</p>
+        </div>
+        <aside class="device-card" aria-label="Local processing status illustration">
+          <div class="card-heading">
+            <span class="live-indicator"></span>
+            <span>LOCAL SCAN PIPELINE</span>
+            <span class="card-tag">ON DEVICE</span>
+          </div>
+          <div class="pipeline">
+            <div class="pipeline-item">
+              <span class="pipeline-icon">01</span>
+              <div><strong>Inspect</strong><small>Text · files · screenshots</small></div>
+              <span class="pipeline-state">LOCAL</span>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true"></div>
+            <div class="pipeline-item">
+              <span class="pipeline-icon">02</span>
+              <div><strong>Detect</strong><small>Rules · checksums · local models</small></div>
+              <span class="pipeline-state">LOCAL</span>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true"></div>
+            <div class="pipeline-item">
+              <span class="pipeline-icon">03</span>
+              <div><strong>Redact</strong><small>Mask text · blur image regions</small></div>
+              <span class="pipeline-state">LOCAL</span>
+            </div>
+          </div>
+          <div class="card-footer"><span>NO CLOUD SCANNER API</span><span>● READY IN THE DESKTOP APP</span></div>
+        </aside>
+      </section>
+
+      <section class="section" id="walkthrough">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FIXED SYNTHETIC EXAMPLE</p>
+            <h2>What redaction looks like</h2>
+          </div>
+          <span class="sample-badge">ILLUSTRATION ONLY</span>
+        </div>
+        <p class="section-description">
+          These values are fictional demo fixtures. This page displays a pre-written
+          example; it does not run the scanner.
+        </p>
+        <div class="comparison">
+          <article class="example-panel">
+            <div class="panel-heading"><span class="panel-dot dot-warning"></span> BEFORE · SYNTHETIC</div>
+            <pre>Applicant: Rahul Sharma
+PAN: ABCDE1234F
+Email: rahul.sharma@example.com
+Password: DemoOnly#12345</pre>
+          </article>
+          <article class="example-panel sanitized-panel">
+            <div class="panel-heading"><span class="panel-dot dot-success"></span> AFTER · SANITIZED</div>
+            <pre>Applicant: [PERSON_1]
+PAN: [PAN_REDACTED]
+Email: [EMAIL_REDACTED]
+Password: [PASSWORD_REDACTED]</pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LOCAL DETECTION STACK</p>
+            <h2>Different detectors for different data</h2>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-number">01 / TEXT</span>
+            <h3>Rules + Presidio</h3>
+            <p>Pattern recognizers and checksum validation for structured identifiers and credentials, with local Presidio/spaCy NER for names and entities.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">02 / IMAGES</span>
+            <h3>OCR + face detection</h3>
+            <p>RapidOCR with ONNX Runtime reads screenshot text; OpenCV YuNet identifies faces so sensitive regions can be masked locally.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">03 / CONTROL</span>
+            <h3>Review before release</h3>
+            <p>The desktop app and browser extension show detections and sanitized content before the user chooses what to send.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="local-callout">
+        <div>
+          <p class="eyebrow">WANT TO TRY THE REAL SCANNER?</p>
+          <h2>Run PrivacyGuard locally on Windows.</h2>
+          <p>The interactive scanner and browser bridge are designed to run on your own device. Follow the setup instructions in the repository README.</p>
+        </div>
+        <a
+          class="button button-primary"
+          href="https://github.com/SANTHOSH-247-art/Next-gen#installation--quick-start-windows-1011"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Local setup guide</a>
+      </section>
+    </main>
+
+    <footer>
+      <span>PrivacyGuard AI · On-device privacy firewall</span>
+      <span>Static showcase only · No uploads · No scanner requests</span>
+    </footer>
+  </body>
+</html>

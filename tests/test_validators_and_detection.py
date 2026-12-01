@@ -39,6 +39,16 @@ def test_pan_email_phone_upi_and_gstin(isolated_core: PrivacyGuardCore) -> None:
     assert "[EMAIL_REDACTED]" in sanitized
 
 
+def test_presidio_detects_and_redacts_ip_address(isolated_core: PrivacyGuardCore) -> None:
+    assert isolated_core.engine.ner.presidio_available
+
+    result = isolated_core.engine.scan_text("Client IP: 203.0.113.42")
+
+    ip_match = next(match for match in result.matches if match.category == "IP_ADDRESS")
+    assert ip_match.detector_source == "presidio"
+    assert "203.0.113.42" not in (result.sanitized_text or "")
+
+
 def test_payment_card_valid_vs_invalid_luhn(isolated_core: PrivacyGuardCore) -> None:
     valid_card = "4532 0151 1283 0366"  # Standard synthetic Visa Luhn test vector
     invalid_card = "4532 0151 1283 0369"

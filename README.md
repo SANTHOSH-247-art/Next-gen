@@ -21,7 +21,7 @@ PrivacyGuard AI inspects, controls, and redacts sensitive personal identifiers, 
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 ```
-All required models (`spaCy en_core_web_sm` v3.8.0, `RapidOCR` ONNX CPU models, and `privacyguard/models_local/face_detection_yunet_2023mar.onnx`) are installed locally. After setup, PrivacyGuard AI runs **100% offline** with zero cloud API calls.
+All required models and libraries (`Presidio Analyzer`, spaCy `en_core_web_sm` v3.8.0, `RapidOCR` ONNX CPU models, and `privacyguard/models_local/face_detection_yunet_2023mar.onnx`) are installed locally. After setup, PrivacyGuard AI runs **100% offline** with zero cloud API calls.
 
 ### Step 2 — Launch Desktop Application & Local Services
 ```powershell
@@ -51,7 +51,7 @@ flowchart TD
         UI["PySide6 Desktop Console\n12 Operational Screens + Background QThreads"]
         FW["Folder Protection (Watchdog)\nWrite-Stability + Mtime/SHA-256 Dedup"]
         CM["Clipboard Monitor (Win32)\nCF_UNICODETEXT Inspection + 1-Click Scrub"]
-        ENG["Multimodal Detection & Redaction Engine\nRegex • Verhoeff/Luhn/GSTIN • spaCy NER\nRapidOCR ONNX • OpenCV YuNet Face CV • Custom Rules"]
+        ENG["Multimodal Detection & Redaction Engine\nRegex • Verhoeff/Luhn/GSTIN • Presidio + spaCy NER\nRapidOCR ONNX • OpenCV YuNet Face CV • Custom Rules"]
         VAULT["Encrypted Quarantine Vault\nAES-256-GCM + Windows DPAPI Master Key + ACLs"]
         DB[("SQLite WAL Database\nDPAPI-Encrypted Rules • Zero-Secret Audit Logs")]
         BR["Local Security Bridge (127.0.0.1:18765)\nToken Auth • Origin Allowlist • Streaming Limit • 504 Timeout"]
@@ -91,7 +91,7 @@ sequenceDiagram
     Hook->>Hook: Hold DOM Action Synchronously (preventDefault / clear input)
     Hook->>Bridge: POST /api/v1/scan/* or /agent/intercept (X-PrivacyGuard-Token)
     Bridge->>Bridge: Verify Token, Origin, Streaming Size (<=15MB), Timeout Guard
-    Bridge->>Engine: Run Regex + Checksums + spaCy NER + RapidOCR + YuNet Face CV
+    Bridge->>Engine: Run Regex + Checksums + Presidio/spaCy NER + RapidOCR + YuNet Face CV
     alt Scanner Error or Timeout
         Engine-->>Bridge: Exception / Timeout (504 / 500)
         Bridge->>DB: Log Fail-Closed Block (Zero Raw Secrets)
@@ -166,16 +166,28 @@ We evaluate structured/credential detection honestly on **two deterministic synt
 
 ---
 
-## 7. Automated Test Verification (`24 passed`)
+## 7. Automated Test Verification (`27 passed`)
 
 Run all functional, adversarial, clean-restart, extension-bundle, and benchmark tests:
 ```powershell
 .\.venv\Scripts\pytest.exe -v -s
 ```
-Latest verified execution: **`24 passed, 0 failed, 0 skipped in 26.02s`** across:
+Latest verified execution: **`27 passed, 0 failed, 0 skipped in 36.71s`** across:
 - [test_adversarial_security_audit.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_adversarial_security_audit.py) (7 adversarial & forensic tests)
 - [test_expanded_indian_pii_benchmark.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_expanded_indian_pii_benchmark.py) (3 benchmark, clean-restart, & MV3 `dist/` tests)
 - [test_bridge_upload_and_agent.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_bridge_upload_and_agent.py) (4 bridge, upload, OCR+face blur, & live TCP server tests)
 - [test_clipboard_and_custom_rules.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_clipboard_and_custom_rules.py) (3 clipboard, rule persistence, & region OCR tests)
 - [test_file_and_quarantine.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_file_and_quarantine.py) (2 multi-format parser, stability, & AES-GCM quarantine tests)
-- [test_validators_and_detection.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_validators_and_detection.py) (5 checksum, secret, NER, & false-positive tests)
+- [test_validators_and_detection.py](file:///c:/Users/steph/NEXT%20GEN%20HACKATHON/tests/test_validators_and_detection.py) (6 checksum, secret, Presidio, NER, & false-positive tests)
+
+---
+
+## 8. Public Static Showcase (Netlify)
+
+The `site/` directory is a static, synthetic-data-only project showcase. It does not run the
+scanner, accept uploads, or send requests to a backend. Deploy the repository to Netlify using
+the included `netlify.toml`; its publish directory is `site/` and no build command is required.
+
+The interactive scanner and destination-verification portal remain local-only and require the
+Windows desktop app and localhost bridge described above. Do not treat the hosted showcase as
+an online PII-scanning service.

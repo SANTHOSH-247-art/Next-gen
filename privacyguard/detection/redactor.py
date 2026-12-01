@@ -13,6 +13,7 @@ _SOURCE_PRIORITY = {
     "custom_rule": 5,
     "checksum": 4,
     "regex": 3,
+    "presidio": 2,
     "ocr": 2,
     "local_ner": 1,
 }

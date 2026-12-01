@@ -46,6 +46,8 @@ class DetectionEngine:
         return {
             "structured_recognizers": True,
             "checksum_validators": True,
+            "presidio_available": self.ner.presidio_available,
+            "presidio_detail": self.ner.status_detail,
             "local_ner_available": self.ner.is_available,
             "local_ner_detail": self.ner.status_detail,
             "ocr_available": self.vision.ocr_available,
