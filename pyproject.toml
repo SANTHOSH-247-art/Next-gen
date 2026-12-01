@@ -1,0 +1,9 @@
+[project]
+name = "privacyguard-ai"
+version = "1.0.0"
+description = "PrivacyGuard AI — Your device's local privacy firewall."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

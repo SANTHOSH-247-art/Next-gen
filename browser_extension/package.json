@@ -1,0 +1,12 @@
+{
+  "name": "privacyguard-ai-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome Manifest V3 extension for PrivacyGuard AI local firewall",
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

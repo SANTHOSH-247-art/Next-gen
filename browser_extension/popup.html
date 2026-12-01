@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PrivacyGuard AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="pg-popup">
+    <div class="pg-header">
+      <div>
+        <div class="pg-title">PrivacyGuard AI</div>
+        <div class="pg-sub">Local Privacy Firewall</div>
+      </div>
+      <span id="bridgeBadge" class="pg-badge pg-badge-offline">Checking...</span>
+    </div>
+
+    <div class="pg-section">
+      <div class="pg-row">
+        <span>Active Tab Scope</span>
+        <strong id="tabScopeStatus">Inspecting...</strong>
+      </div>
+      <div class="pg-row">
+        <span>Local OCR Engine</span>
+        <strong id="ocrStatus">—</strong>
+      </div>
+      <div class="pg-row">
+        <span>Local NER Model</span>
+        <strong id="nerStatus">—</strong>
+      </div>
+    </div>
+
+    <div class="pg-section">
+      <label class="pg-toggle-row">
+        <span>Paste Interception</span>
+        <input type="checkbox" id="enablePasteToggle" checked />
+      </label>
+      <label class="pg-toggle-row">
+        <span>Pre-Upload File Scan</span>
+        <input type="checkbox" id="enableUploadToggle" checked />
+      </label>
+    </div>
+
+    <div class="pg-section">
+      <label class="pg-label" for="tokenInput">Local Bridge Auth Token (127.0.0.1:18765)</label>
+      <input type="password" id="tokenInput" placeholder="Paste token from PrivacyGuard Desktop..." />
+      <div class="pg-btn-row">
+        <button id="saveTokenBtn" class="pg-btn pg-btn-primary">Save & Connect</button>
+        <button id="pingBridgeBtn" class="pg-btn">Test Connection</button>
+      </div>
+      <div id="statusMsg" class="pg-msg"></div>
+    </div>
+
+    <div class="pg-footer">
+      Supported: Standard HTML inputs, textareas, contenteditable &amp; file inputs on HTTP/HTTPS pages. Browser internal pages and custom non-DOM binary sockets are unsupported.
+    </div>
+  </div>
+  <script src="dist/popup.js"></script>
+</body>
+</html>

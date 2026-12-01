@@ -1,0 +1,81 @@
+body {
+  margin: 0;
+  width: 348px;
+  background: #0c0e12;
+  color: #edf0f5;
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  -webkit-font-smoothing: antialiased;
+}
+.pg-popup { padding: 16px; }
+.pg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #1e2430;
+  margin-bottom: 12px;
+}
+.pg-title { font-size: 14px; font-weight: 600; color: #f8fafc; letter-spacing: -0.01em; }
+.pg-sub { font-size: 11px; color: #7c8798; margin-top: 1px; }
+.pg-badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font: 600 10.5px "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.03em;
+}
+.pg-badge-online { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+.pg-badge-offline { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+.pg-section {
+  background: #12161d;
+  border: 1px solid #1e2532;
+  border-radius: 6px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+}
+.pg-row, .pg-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 5px 0;
+  color: #b8c1cf;
+}
+.pg-row strong {
+  font: 600 11.5px "Cascadia Mono", Consolas, monospace;
+  color: #eef2f7;
+}
+.pg-label {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7c8798;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+input[type="password"], input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  background: #080a0e;
+  border: 1px solid #242c3b;
+  border-radius: 5px;
+  color: #f1f5f9;
+  padding: 7px 9px;
+  font: 11.5px "Cascadia Mono", Consolas, monospace;
+  margin-bottom: 8px;
+}
+.pg-btn-row { display: flex; gap: 8px; }
+.pg-btn {
+  flex: 1;
+  background: #181e28;
+  color: #d8dee9;
+  border: 1px solid #283142;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pg-btn-primary { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+.pg-msg { margin-top: 7px; font-size: 11px; color: #8b95a5; min-height: 14px; }
+.pg-footer { font-size: 10.5px; color: #647082; line-height: 1.45; }

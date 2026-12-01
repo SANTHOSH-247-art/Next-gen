@@ -1,0 +1,9 @@
+SYNTHETIC CUSTOMER ONBOARDING RECORD (FOR DEMO ONLY)
+----------------------------------------------------
+Applicant Name: Rahul Sharma
+Aadhaar Identifier: 4829 1037 4624
+PAN Identifier: ABCDE1234F
+Email Address: rahul.sharma@example.com
+Mobile Number: +91 98765 43210
+UPI Handle: rahulsharma@okicici
+Portal Temp Password: DemoVault#9841!

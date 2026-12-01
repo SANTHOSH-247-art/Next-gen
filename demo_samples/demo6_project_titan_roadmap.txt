@@ -1,0 +1,6 @@
+INTERNAL ENGINEERING ARCHITECTURE BRIEF
+=======================================
+Initiative Codename: PRJ-TITAN-9042
+Status: Restricted Pre-Launch Prototype
+Summary: All benchmark notes tagged with PRJ-TITAN-9042 must remain strictly on-device
+and must never be shared with external cloud AI assistants.

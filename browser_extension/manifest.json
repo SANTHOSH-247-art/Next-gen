@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "PrivacyGuard AI — Local Privacy Firewall",
+  "version": "1.0.0",
+  "description": "Local-first PII & credential pre-upload and paste protection connected to PrivacyGuard AI Desktop.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:18765/*"
+  ],
+  "background": {
+    "service_worker": "dist/background.js"
+  },
+  "action": {
+    "default_title": "PrivacyGuard AI",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "dist/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
